@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convite Especial</title>
+    <style>
+        :root {
+            --bg-color: #8B0000;
+            --card-bg: #1a0202;
+            --btn-red: #E63946;
+            --text-color: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #121212;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Simulador de Smartphone */
+        .phone-container {
+            width: 375px;
+            height: 760px;
+            background-color: var(--bg-color);
+            border-radius: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+            border: 8px solid #2d2d2d;
+            display: flex;
+            flex-direction: column;
+            color: var(--text-color);
+        }
+
+        /* Ilha Dinâmica Simulada */
+        .dynamic-island {
+            width: 110px;
+            height: 30px;
+            background-color: #000;
+            border-radius: 15px;
+            margin: 15px auto 0;
+            z-index: 10;
+        }
+
+        /* Sistema de Partículas (Corações) */
+        .hearts-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: #000000;
+            opacity: 0.4;
+            animation: floatUp 6s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(780px) translateX(0) scale(0.8); opacity: 0; }
+            10% { opacity: 0.4; }
+            90% { opacity: 0.4; }
+            100% { transform: translateY(-50px) translateX(50px) scale(1.2); opacity: 0; }
+        }
+
+        /* Telas */
+        .screen {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 2;
+            text-align: center;
+            position: relative;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Componentes Visuais */
+        .emoji-container {
+            font-size: 80px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .speech-bubble {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #fff;
+            color: #000;
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 8px 8px 0;
+            border-style: solid;
+            border-color: #fff transparent;
+            display: block;
+            width: 0;
+        }
+
+        .box-container {
+            background-color: var(--card-bg);
+            border-radius: 25px;
+            padding: 25px;
+            width: 100%;
+            max-width: 320px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        p.subtitle {
+            font-size: 13px;
+            opacity: 0.7;
+            margin-top: -10px;
+            margin-bottom: 20px;
+        }
+
+        /* Botões */
+        .btn {
+            background-color: var(--btn-red);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+            width: 100%;
+            margin-top: 10px;
+            text-transform: uppercase;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            position: relative;
+            height: 60px;
+            margin-top: 10px;
+        }
+
+        .btn-row .btn {
+            margin-top: 0;
+            flex: 1;
+        }
+
+        #btn-nao {
+            position: absolute;
+            right: 0;
+            width: calc(50% - 8px);
+            z-index: 10;
+        }
+
+        /* Inputs e Seleções */
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        input[type="date"], input[type="time"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            background-color: #2a2a2a;
+            color: white;
+            font-size: 16px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .option-card {
+            background-color: #2a2a2a;
+            padding: 12px 5px;
+            border-radius: 12px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+            font-size: 12px;
+        }
+
+        .option-card .icon {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .option-card.selected {
+            border-color: var(--btn-red);
+            background-color: #3d1a1a;
+        }
+
+        /* Tela Resumo Final */
+        .summary-list {
+            text-align: left;
+            margin-top: 15px;
+            background: #2a2a2a;
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .summary-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .summary-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .summary-item .icon {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        <div class="dynamic-island"></div>
+        <div class="hearts-layer" id="hearts-layer"></div>
+
+        <div class="screen active" id="screen-1">
+            <div class="emoji-container">
+                <div class="speech-bubble" id="bubble-text">Pensa bem...</div>
+                🥺
+            </div>
+            <div class="box-container">
+                <h2>Você aceitaria ir à um date comigo?</h2>
+                <div class="btn-row">
+                    <button class="btn" onclick="nextScreen(2)">Sim</button>
+                    <button class="btn" id="btn-nao">Não</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="screen" id="screen-2">
+            <div class="emoji-container">😏🌹</div>
+            <div class="box-container">
+                <h2>Você disse sim? 🤭</h2>
+                <p style="margin-bottom: 20px; font-size: 15px;">Eu já estava esperando você dizer não kkkk</p>
+                <button class="btn" onclick="nextScreen(3)">Próximo 👉</button>
+            </div>
+        </div>
+
+        <div class="screen" id="screen-3">
+            <div class="box-container">
+                <h2>🗓️ Quando você tá livre?</h2>
+                <div class="input-group">
+                    <label>Escolha a data</label>
+                    <input type="date" id="date-input">
+                </div>
+                <div class="input-group">
+                    <label>Escolha o horário</label>
+                    <input type="time" id="time-input" value="19:00">
+                </div>
+                <button class="btn" onclick="validateScreen3()">Selecionar a Data 🖤</button>
+            </div>
+        </div>
+
+        <div class="screen" id="screen-4">
+            <div class="box-container">
+                <h2>🍕 O que tá afim?</h2>
+                <p class="subtitle">Escolhe primeiro 👇</p>
+                <div class="options-grid" id="food-grid">
+                    <div class="option-card" onclick="selectOption(this, 'food', 'Hambúrguer')"><span class="icon">🍔</span>Hambúrguer</div>
+                    <div class="option-card" onclick="selectOption(this, 'food', 'Sushi')"><span class="icon">🍣</span>Sushi</div>
+                    <div class="option-card" onclick="selectOption(this, 'food', 'Massas')"><span class="icon">🍝</span>Massas</div>
+                    <div class="option-card" onclick="selectOption(this, 'food', 'Tacos')"><span class="icon">🌮</span>Tacos</div>
+                    <div class="option-card" onclick="selectOption(this, 'food', 'Pizza')"><span class="icon">🍕</span>Pizza</div>
+                </div>
+                <button class="btn" onclick="validateScreen4()">Bora! ❤️</button>
+            </div>
+        </div>
+
+        <div class="screen" id="screen-5">
+            <div class="box-container">
+                <h2>☀️ Qual é a vibe?</h2>
+                <p class="subtitle">Escolha a atividade ideal</p>
+                <div class="options-grid" id="activity-grid">
+                    <div class="option-card" onclick="selectOption(this, 'activity', 'Golfe')"><span class="icon">🏌️‍♂️</span>Golfe</div>
+                    <div class="option-card" onclick="selectOption(this, 'activity', 'Caminhada')"><span class="icon">🚶‍♀️</span>Caminhada</div>
+                    <div class="option-card" onclick="selectOption(this, 'activity', 'Cinema')"><span class="icon">🎬</span>Cinema</div>
+                    <div class="option-card" onclick="selectOption(this, 'activity', 'Dança')"><span class="icon">💃</span>Dança</div>
+                    <div class="option-card" onclick="selectOption(this, 'activity', 'Parque')"><span class="icon">🌳</span>Parque</div>
+                    <div class="option-card" onclick="selectOption(this, 'activity', 'Praia')"><span class="icon">🏖️</span>Praia</div>
+                </div>
+                <button class="btn" onclick="buildSummary()">Isso parece legal! ✨</button>
+            </div>
+        </div>
+
+        <div class="screen" id="screen-6">
+            <div class="emoji-container">🐧🌸</div>
+            <div class="box-container">
+                <h2>Tô contigo, gatinha.</h2>
+                <p class="subtitle">Fica pronta que eu vou te buscar ☁️</p>
+                
+                <div class="summary-list">
+                    <div class="summary-item">
+                        <span class="icon">📅</span>
+                        <span id="sum-date">--/--/----</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="icon">⏰</span>
+                        <span id="sum-time">--:--</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="icon">🍲</span>
+                        <span id="sum-food">---</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="icon">📍</span>
+                        <span id="sum-activity">---</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Configurações Globais das Respostas do Usuário
+        const selections = {
+            date: '',
+            time: '',
+            food: '',
+            activity: ''
+        };
+
+        // Gerador de Corações de Fundo
+        function createHearts() {
+            const layer = document.getElementById('hearts-layer');
+            const icons = ['🖤', '❤️'];
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerText = icons[Math.floor(Math.random() * icons.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                heart.style.fontSize = Math.random() * 15 + 15 + 'px';
+                layer.appendChild(heart);
+            }
+        }
+        createHearts();
+
+        // Lógica de movimentação aleatória do botão "Não"
+        const btnNao = document.getElementById('btn-nao');
+        const bubbleText = document.getElementById('bubble-text');
+        const phrases = ["Por favor!!", "Pensa bem...", "Não vale clicar aí!", "Certeza?", "Errou! 😜"];
+
+        function moverBotaoNao() {
+            // Limita a fuga dentro do box-container
+            const xMax = 120; 
+            const yMax = 350; 
+            
+            const randomX = (Math.random() * xMax * 2) - xMax;
+            const randomY = (Math.random() * yMax * -1); // Move para cima na tela
+
+            btnNao.style.transform = `translate(${randomX}px, ${randomY}px)`;
+            
+            // Troca o texto do balão
+            bubbleText.innerText = phrases[Math.floor(Math.random() * phrases.length)];
+        }
+
+        // Eventos para Mobile (touchstart) e Desktop (mouseover)
+        btnNao.addEventListener('mouseover', moverBotaoNao);
+        btnNao.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moverBotaoNao();
+        });
+
+        // Navegação de Telas
+        function nextScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(`screen-${screenId}`).classList.add('active');
+        }
+
+        // Seleção de cards (Comida / Rolê)
+        function selectOption(element, type, value) {
+            const parent = element.parentElement;
+            parent.querySelectorAll('.option-card').forEach(card => card.classList.remove('selected'));
+            element.classList.add('selected');
+            selections[type] = value;
+        }
+
+        // Validações de Fluxo
+        function validateScreen3() {
+            const dateVal = document.getElementById('date-input').value;
+            const timeVal = document.getElementById('time-input').value;
+            if(!dateVal || !timeVal) {
+                alert("Por favor, selecione a data e o horário!");
+                return;
+            }
+            selections.date = dateVal.split('-').reverse().join('/'); // Formata para DD/MM/AAAA
+            selections.time = timeVal;
+            nextScreen(4);
+        }
+
+        function validateScreen4() {
+            if(!selections.food) {
+                alert("Escolha uma comida primeiro!");
+                return;
+            }
+            nextScreen(5);
+        }
+
+        // Compila o resumo na última tela
+        function buildSummary() {
+            if(!selections.activity) {
+                alert("Escolha uma atividade!");
+                return;
+            }
+            
+            // 1. Atualiza a tela de resumo visual no app
+            document.getElementById('sum-date').innerText = selections.date;
+            document.getElementById('sum-time').innerText = selections.time;
+            document.getElementById('sum-food').innerText = selections.food;
+            document.getElementById('sum-activity').innerText = selections.activity;
+
+            // Avança para a última tela imediatamente
+            nextScreen(6);
+
+            // ==========================================
+            // MODO 1: FORMSPREE (Envio silencioso para o e-mail)
+            // ==========================================
+            const FORMSPREE_URL = "https://formspree.io/f/xqeogzaj"; // <-- Cole sua URL do Formspree aqui dentro
+
+            if (FORMSPREE_URL !== "SUA_URL_DO_FORMSPREE_AQUI") {
+                fetch(FORMSPREE_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        Data: selections.date,
+                        Horario: selections.time,
+                        Comida: selections.food,
+                        Atividade: selections.activity
+                    })
+                })
+                .then(response => console.log("Dados enviados ao Formspree com sucesso!"))
+                .catch(error => console.error("Erro ao enviar para Formspree:", error));
+            }
+
+            // ==========================================
+            // MODO 2: WHATSAPP (Abre o chat com o texto pronto)
+            // ==========================================
+            const meuNumero = "5511948340020"; // <-- Substitua pelo seu número (Código do país + DDD + Número)
+            const textoWhatsapp = `Formulário do Date Respondido! ❤️\n\n📅 Data: ${selections.date}\n⏰ Hora: ${selections.time}\n🍲 Comida: ${selections.food}\n📍 Atividade: ${selections.activity}`;
+            const urlWhatsapp = `https://api.whatsapp.com/send?phone=${meuNumero}&text=${encodeURIComponent(textoWhatsapp)}`;
+            
+            // Aguarda 2.5 segundos na tela final para ela ver o pinguim e redireciona para o WhatsApp
+            setTimeout(() => {
+                window.open(urlWhatsapp, '_blank');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
