@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Convite Especial</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
         :root {
             --bg-color: #8B0000;
@@ -29,7 +30,6 @@
             overflow: hidden;
         }
 
-        /* Simulador de Smartphone */
         .phone-container {
             width: 375px;
             height: 760px;
@@ -44,7 +44,6 @@
             color: var(--text-color);
         }
 
-        /* Ilha Dinâmica Simulada */
         .dynamic-island {
             width: 110px;
             height: 30px;
@@ -54,7 +53,6 @@
             z-index: 10;
         }
 
-        /* Sistema de Partículas (Corações) */
         .hearts-layer {
             position: absolute;
             top: 0;
@@ -68,7 +66,6 @@
         .heart {
             position: absolute;
             font-size: 20px;
-            color: #000000;
             opacity: 0.4;
             animation: floatUp 6s linear infinite;
         }
@@ -80,28 +77,59 @@
             100% { transform: translateY(-50px) translateX(50px) scale(1.2); opacity: 0; }
         }
 
-        /* Telas */
+        .screens-wrapper {
+            display: flex;
+            width: 600%;
+            height: 100%;
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            z-index: 2;
+        }
+
         .screen {
-            flex: 1;
-            display: none;
+            width: 375px;
+            height: 100%;
+            flex-shrink: 0;
+            display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             padding: 20px;
-            z-index: 2;
             text-align: center;
             position: relative;
         }
 
-        .screen.active {
-            display: flex;
+        /* Animação de entrada dos cards */
+        .box-container {
+            background-color: var(--card-bg);
+            border-radius: 25px;
+            padding: 25px;
+            width: 100%;
+            max-width: 320px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        /* Componentes Visuais */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
         .emoji-container {
             font-size: 80px;
             margin-bottom: 20px;
             position: relative;
+            animation: emojiPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes emojiPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
         }
 
         .speech-bubble {
@@ -117,6 +145,12 @@
             font-weight: bold;
             white-space: nowrap;
             box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            animation: floatBubble 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatBubble {
+            from { transform: translateX(-50%) translateY(0); }
+            to { transform: translateX(-50%) translateY(-6px); }
         }
 
         .speech-bubble::after {
@@ -130,15 +164,6 @@
             border-color: #fff transparent;
             display: block;
             width: 0;
-        }
-
-        .box-container {
-            background-color: var(--card-bg);
-            border-radius: 25px;
-            padding: 25px;
-            width: 100%;
-            max-width: 320px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
         }
 
         h2 {
@@ -155,7 +180,6 @@
             margin-bottom: 20px;
         }
 
-        /* Botões */
         .btn {
             background-color: var(--btn-red);
             color: white;
@@ -165,10 +189,15 @@
             font-weight: bold;
             border-radius: 15px;
             cursor: pointer;
-            transition: transform 0.1s, background-color 0.2s;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.2s, box-shadow 0.2s;
             width: 100%;
             margin-top: 10px;
             text-transform: uppercase;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(230, 57, 70, 0.4);
         }
 
         .btn:active {
@@ -194,9 +223,19 @@
             right: 0;
             width: calc(50% - 8px);
             z-index: 10;
+            transition: transform 0.15s ease-out;
         }
 
-        /* Inputs e Seleções */
+        .shake-btn {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
         .input-group {
             margin-bottom: 15px;
             text-align: left;
@@ -217,6 +256,12 @@
             background-color: #2a2a2a;
             color: white;
             font-size: 16px;
+            transition: border 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="date"]:focus, input[type="time"]:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(230, 57, 70, 0.5);
         }
 
         .options-grid {
@@ -232,22 +277,123 @@
             border-radius: 12px;
             cursor: pointer;
             border: 2px solid transparent;
-            transition: all 0.2s;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
             font-size: 12px;
         }
 
-        .option-card .icon {
+        .option-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .option-card:active {
+            transform: scale(0.92);
+        }
+
+        .option-card .icon,
+        .option-card-glow .icon {
             font-size: 24px;
             display: block;
             margin-bottom: 5px;
+            transition: transform 0.2s;
+        }
+
+        .option-card:hover .icon,
+        .option-card-glow:hover .icon {
+            transform: scale(1.2);
+        }
+
+        .option-card .icon-img,
+        .option-card-glow .icon-img {
+            width: 30px;
+            height: 30px;
+            display: block;
+            margin: 0 auto 5px;
+            object-fit: contain;
+            transition: transform 0.2s;
+        }
+
+        .option-card:hover .icon-img,
+        .option-card-glow:hover .icon-img {
+            transform: scale(1.15);
         }
 
         .option-card.selected {
             border-color: var(--btn-red);
             background-color: #3d1a1a;
+            box-shadow: 0 0 12px rgba(230, 57, 70, 0.6);
+            transform: scale(1.03);
         }
 
-        /* Tela Resumo Final */
+        /* Card com borda brilhante animada */
+        .option-card-glow {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #2a2a2a;
+            padding: 12px 5px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 12px;
+            text-align: center;
+            overflow: hidden;
+            isolation: isolate;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .option-card-glow:hover {
+            transform: translateY(-3px);
+        }
+
+        .option-card-glow:active {
+            transform: scale(0.92);
+        }
+
+        .option-card-glow::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: inherit;
+            background: conic-gradient(
+                #ff4d6d,
+                #ff8fab,
+                #ffd166,
+                #06d6a0,
+                #118ab2,
+                #7b2cbf,
+                #ff4d6d
+            );
+            animation: rotateGlow 3s linear infinite;
+            z-index: -2;
+        }
+
+        .option-card-glow::after {
+            content: "";
+            position: absolute;
+            inset: 2px;
+            border-radius: 10px;
+            background: #2a2a2a;
+            z-index: -1;
+            transition: background 0.2s;
+        }
+
+        .option-card-glow.selected {
+            transform: scale(1.03);
+            box-shadow:
+                0 0 15px rgba(230, 57, 70, 0.8),
+                0 0 30px rgba(230, 57, 70, 0.5);
+        }
+
+        .option-card-glow.selected::after {
+            background: linear-gradient(135deg, #5b1015, #7d1b24);
+        }
+
+        @keyframes rotateGlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
         .summary-list {
             text-align: left;
             margin-top: 15px;
@@ -261,6 +407,7 @@
             align-items: center;
             margin-bottom: 10px;
             font-size: 14px;
+            animation: fadeInUp 0.4s ease forwards;
         }
 
         .summary-item:last-child {
@@ -271,123 +418,157 @@
             margin-right: 10px;
             font-size: 18px;
         }
+
+        #status-message {
+            font-size: 12px;
+            color: #4EAD69;
+            margin-top: 10px;
+            display: none;
+            animation: fadeInUp 0.3s ease;
+        }
     </style>
 </head>
 <body>
 
     <div class="phone-container">
-        <div class="dynamic-island"></div>
         <div class="hearts-layer" id="hearts-layer"></div>
 
-        <div class="screen active" id="screen-1">
-            <div class="emoji-container">
-                <div class="speech-bubble" id="bubble-text">Pensa bem...</div>
-                🥺
-            </div>
-            <div class="box-container">
-                <h2>Você aceitaria ir à um date comigo?</h2>
-                <div class="btn-row">
-                    <button class="btn" onclick="nextScreen(2)">Sim</button>
-                    <button class="btn" id="btn-nao">Não</button>
+        <div class="screens-wrapper" id="screens-wrapper">
+            <div class="screen">
+                <div class="emoji-container">
+                    <div class="speech-bubble" id="bubble-text">Pensa bem...</div>
+                    🥺
                 </div>
-            </div>
-        </div>
-
-        <div class="screen" id="screen-2">
-            <div class="emoji-container">😏🌹</div>
-            <div class="box-container">
-                <h2>Você disse sim? 🤭</h2>
-                <p style="margin-bottom: 20px; font-size: 15px;">Eu já estava esperando você dizer não kkkk</p>
-                <button class="btn" onclick="nextScreen(3)">Próximo 👉</button>
-            </div>
-        </div>
-
-        <div class="screen" id="screen-3">
-            <div class="box-container">
-                <h2>🗓️ Quando você tá livre?</h2>
-                <div class="input-group">
-                    <label>Escolha a data</label>
-                    <input type="date" id="date-input">
-                </div>
-                <div class="input-group">
-                    <label>Escolha o horário</label>
-                    <input type="time" id="time-input" value="19:00">
-                </div>
-                <button class="btn" onclick="validateScreen3()">Selecionar a Data 🖤</button>
-            </div>
-        </div>
-
-        <div class="screen" id="screen-4">
-            <div class="box-container">
-                <h2>🍕 O que tá afim?</h2>
-                <p class="subtitle">Escolhe primeiro 👇</p>
-                <div class="options-grid" id="food-grid">
-                    <div class="option-card" onclick="selectOption(this, 'food', 'Hambúrguer')"><span class="icon">🍔</span>Hambúrguer</div>
-                    <div class="option-card" onclick="selectOption(this, 'food', 'Sushi')"><span class="icon">🍣</span>Sushi</div>
-                    <div class="option-card" onclick="selectOption(this, 'food', 'Massas')"><span class="icon">🍝</span>Massas</div>
-                    <div class="option-card" onclick="selectOption(this, 'food', 'Tacos')"><span class="icon">🌮</span>Tacos</div>
-                    <div class="option-card" onclick="selectOption(this, 'food', 'Pizza')"><span class="icon">🍕</span>Pizza</div>
-                    <div class="option-card" onclick="selectOption(this, 'food', 'CatCafe')"><span class="icon">🐱☕</span>CatCafe</div>
-                </div>
-                <button class="btn" onclick="validateScreen4()">Bora! ❤️</button>
-            </div>
-        </div>
-
-        <div class="screen" id="screen-5">
-            <div class="box-container">
-                <h2>☀️ Qual é a vibe?</h2>
-                <p class="subtitle">Escolha a atividade ideal</p>
-                <div class="options-grid" id="activity-grid">
-                    <div class="option-card" onclick="selectOption(this, 'activity', 'Golfe')"><span class="icon">🏌️‍♂️</span>Golfe</div>
-                    <div class="option-card" onclick="selectOption(this, 'activity', 'Caminhada')"><span class="icon">🚶‍♀️</span>Caminhada</div>
-                    <div class="option-card" onclick="selectOption(this, 'activity', 'Cinema')"><span class="icon">🎬</span>Cinema</div>
-                    <div class="option-card" onclick="selectOption(this, 'activity', 'Dança')"><span class="icon">💃</span>Dança</div>
-                    <div class="option-card" onclick="selectOption(this, 'activity', 'Parque')"><span class="icon">🌳</span>Parque</div>
-                    <div class="option-card" onclick="selectOption(this, 'activity', 'Praia')"><span class="icon">🏖️</span>Praia</div>
-                </div>
-                <button class="btn" onclick="buildSummary()">Isso parece legal! ✨</button>
-            </div>
-        </div>
-
-        <div class="screen" id="screen-6">
-            <div class="emoji-container">🐧🌸</div>
-            <div class="box-container">
-                <h2>Tô contigo, gatinha.</h2>
-                <p class="subtitle">Fica pronta que eu vou te buscar ☁️</p>
-                
-                <div class="summary-list">
-                    <div class="summary-item">
-                        <span class="icon">📅</span>
-                        <span id="sum-date">--/--/----</span>
-                    </div>
-                    <div class="summary-item">
-                        <span class="icon">⏰</span>
-                        <span id="sum-time">--:--</span>
-                    </div>
-                    <div class="summary-item">
-                        <span class="icon">🍲</span>
-                        <span id="sum-food">---</span>
-                    </div>
-                    <div class="summary-item">
-                        <span class="icon">📍</span>
-                        <span id="sum-activity">---</span>
+                <div class="box-container">
+                    <h2>Você aceitaria ir à um date comigo?</h2>
+                    <div class="btn-row">
+                        <button class="btn" onclick="nextScreen(2)">Sim</button>
+                        <button class="btn" id="btn-nao">Não</button>
                     </div>
                 </div>
             </div>
-        </div>
 
+            <div class="screen">
+                <div class="emoji-container">😏🌹</div>
+                <div class="box-container">
+                    <h2>Você disse sim? 🤭</h2>
+                    <p style="margin-bottom: 20px; font-size: 15px;">Eu já estava esperando você dizer não kkkk</p>
+                    <button class="btn" onclick="nextScreen(3)">Próximo 👉</button>
+                </div>
+            </div>
+
+            <div class="screen">
+                <div class="box-container">
+                    <h2>🗓️ Quando você tá livre?</h2>
+                    <div class="input-group">
+                        <label>Escolha a data</label>
+                        <input type="date" id="date-input">
+                    </div>
+                    <div class="input-group">
+                        <label>Escolha o horário</label>
+                        <input type="time" id="time-input" value="19:00">
+                    </div>
+                    <button class="btn" onclick="validateScreen3()">Selecionar a Data 🖤</button>
+                </div>
+            </div>
+
+            <div class="screen">
+                <div class="box-container">
+                    <h2>🍕 O que tá afim?</h2>
+                    <p class="subtitle">Escolha 1 ou mais opções 👇</p>
+                    <div class="options-grid" id="food-grid">
+                        <div class="option-card" onclick="toggleMultiOption(this, 'food', 'Hambúrguer')"><span class="icon">🍔</span>Hambúrguer</div>
+                        <div class="option-card" onclick="toggleMultiOption(this, 'food', 'Sushi')"><span class="icon">🍣</span>Sushi</div>
+                        <div class="option-card" onclick="toggleMultiOption(this, 'food', 'Massas')"><span class="icon">🍝</span>Massas</div>
+                        <div class="option-card" onclick="toggleMultiOption(this, 'food', 'Catcafé')"><span class="icon">🐱</span>Catcafé</div>
+                        <div class="option-card" onclick="toggleMultiOption(this, 'food', 'Pizza')"><span class="icon">🍕</span>Pizza</div>
+                        <div class="option-card" onclick="toggleMultiOption(this, 'food', 'Tacos')"><span class="icon">🌮</span>Tacos</div>
+                    </div>
+                    <button class="btn" onclick="validateScreen4()">Bora! ❤️</button>
+                </div>
+            </div>
+
+            <div class="screen">
+                <div class="box-container">
+                    <h2>☀️ Qual é a vibe?</h2>
+                    <p class="subtitle">Escolha 1 ou mais atividades</p>
+                    <div class="options-grid" id="activity-grid">
+                        <div class="option-card-glow" onclick="toggleMultiOption(this, 'activity', 'Cinema')"><span class="icon">🎬</span>Cinema Sala Vip</div>
+                        <div class="option-card" onclick="toggleMultiOption(this, 'activity', 'Praia')"><span class="icon">🏖️</span>Praia</div>
+                        <div class="option-card" onclick="toggleMultiOption(this, 'activity', 'Parque')"><span class="icon">🌳</span>Parque</div>
+                        <div class="option-card" onclick="toggleMultiOption(this, 'activity', 'Boliche')"><span class="icon">🎳</span>Boliche</div>
+                        <div class="option-card" onclick="toggleMultiOption(this, 'activity', 'Pôr do Sol')"><span class="icon">🌅</span>Pôr do Sol</div>
+                        <div class="option-card" onclick="toggleMultiOption(this, 'activity', 'Motel')"><img class="icon-img" src="https://i.postimg.cc/nVBx8mBv/the-rose-mouth-phenomenon-v0-nc7y3avj21sc2.png" alt="tetel">Motel</div>
+                    </div>
+                    <button class="btn" onclick="buildSummary()">Isso parece legal! ✨</button>
+                </div>
+            </div>
+
+            <div class="screen">
+                <div class="emoji-container">🐧🌸</div>
+                <div class="box-container">
+                    <h2>Tô contigo, gatinha.</h2>
+                    <p class="subtitle">Fica pronta que eu vou te buscar ☁️</p>
+                    
+                    <div class="summary-list">
+                        <div class="summary-item">
+                            <span class="icon">📅</span>
+                            <span id="sum-date">--/--/----</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="icon">⏰</span>
+                            <span id="sum-time">--:--</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="icon">🍲</span>
+                            <span id="sum-food">---</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="icon">📍</span>
+                            <span id="sum-activity">---</span>
+                        </div>
+                    </div>
+                    <p id="status-message">✔ Resposta confirmada!</p>
+                    <button class="btn" id="btn-whatsapp" style="margin-top: 15px; display: none;" onclick="openWhatsapp()">Enviar no WhatsApp 💬</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
-        // Configurações Globais das Respostas do Usuário
-        const selections = {
-            date: '',
-            time: '',
-            food: '',
-            activity: ''
-        };
+        const FORMSPREE_URL = "https://formspree.io/f/xqeogzaj"; 
+        const MEU_WHATSAPP = "5511948340020";              
 
-        // Gerador de Corações de Fundo
+        let selections = { date: '', time: '', food: [], activity: [] };
+        let whatsappUrlGlobal = '';
+
+        const dateInput = document.getElementById('date-input');
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.setAttribute('min', today);
+
+        function playPopSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(200, ctx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.1);
+            } catch(e) {}
+        }
+
+        function triggerVibration(pattern = 40) {
+            if ("vibrate" in navigator) {
+                navigator.vibrate(pattern);
+            }
+        }
+
         function createHearts() {
             const layer = document.getElementById('hearts-layer');
             const icons = ['🖤', '❤️'];
@@ -403,47 +584,50 @@
         }
         createHearts();
 
-        // Lógica de movimentação aleatória do botão "Não"
         const btnNao = document.getElementById('btn-nao');
         const bubbleText = document.getElementById('bubble-text');
         const phrases = ["Por favor!!", "Pensa bem...", "Não vale clicar aí!", "Certeza?", "Errou! 😜"];
 
         function moverBotaoNao() {
-            // Limita a fuga dentro do box-container
+            triggerVibration([100, 50, 100]);
             const xMax = 120; 
             const yMax = 350; 
-            
             const randomX = (Math.random() * xMax * 2) - xMax;
-            const randomY = (Math.random() * yMax * -1); // Move para cima na tela
+            const randomY = (Math.random() * yMax * -1);
 
             btnNao.style.transform = `translate(${randomX}px, ${randomY}px)`;
-            
-            // Troca o texto do balão
+            btnNao.classList.add('shake-btn');
+            setTimeout(() => btnNao.classList.remove('shake-btn'), 300);
+
             bubbleText.innerText = phrases[Math.floor(Math.random() * phrases.length)];
         }
 
-        // Eventos para Mobile (touchstart) e Desktop (mouseover)
         btnNao.addEventListener('mouseover', moverBotaoNao);
         btnNao.addEventListener('touchstart', (e) => {
             e.preventDefault();
             moverBotaoNao();
         });
 
-        // Navegação de Telas
-        function nextScreen(screenId) {
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(`screen-${screenId}`).classList.add('active');
+        function nextScreen(screenIndex) {
+            playPopSound();
+            triggerVibration();
+            const wrapper = document.getElementById('screens-wrapper');
+            wrapper.style.transform = `translateX(-${(screenIndex - 1) * 375}px)`;
+            saveState(screenIndex);
         }
 
-        // Seleção de cards (Comida / Rolê)
-        function selectOption(element, type, value) {
-            const parent = element.parentElement;
-            parent.querySelectorAll('.option-card').forEach(card => card.classList.remove('selected'));
-            element.classList.add('selected');
-            selections[type] = value;
+        function toggleMultiOption(element, type, value) {
+            playPopSound();
+            triggerVibration();
+            element.classList.toggle('selected');
+            
+            if (selections[type].includes(value)) {
+                selections[type] = selections[type].filter(item => item !== value);
+            } else {
+                selections[type].push(value);
+            }
         }
 
-        // Validações de Fluxo
         function validateScreen3() {
             const dateVal = document.getElementById('date-input').value;
             const timeVal = document.getElementById('time-input').value;
@@ -451,70 +635,85 @@
                 alert("Por favor, selecione a data e o horário!");
                 return;
             }
-            selections.date = dateVal.split('-').reverse().join('/'); // Formata para DD/MM/AAAA
+            selections.date = dateVal.split('-').reverse().join('/');
             selections.time = timeVal;
             nextScreen(4);
         }
 
         function validateScreen4() {
-            if(!selections.food) {
-                alert("Escolha uma comida primeiro!");
+            if(selections.food.length === 0) {
+                alert("Escolha pelo menos uma comida!");
                 return;
             }
             nextScreen(5);
         }
 
-        // Compila o resumo na última tela
-        function buildSummary() {
-            if(!selections.activity) {
-                alert("Escolha uma atividade!");
+        async function buildSummary() {
+            if(selections.activity.length === 0) {
+                alert("Escolha pelo menos uma atividade!");
                 return;
             }
-            
-            // 1. Atualiza a tela de resumo visual no app
+
+            const foodText = selections.food.join(', ');
+            const activityText = selections.activity.join(', ');
+
             document.getElementById('sum-date').innerText = selections.date;
             document.getElementById('sum-time').innerText = selections.time;
-            document.getElementById('sum-food').innerText = selections.food;
-            document.getElementById('sum-activity').innerText = selections.activity;
+            document.getElementById('sum-food').innerText = foodText;
+            document.getElementById('sum-activity').innerText = activityText;
 
-            // Avança para a última tela imediatamente
             nextScreen(6);
 
-            // ==========================================
-            // MODO 1: FORMSPREE (Envio silencioso para o e-mail)
-            // ==========================================
-            const FORMSPREE_URL = "https://formspree.io/f/xqeogzaj"; // <-- Cole sua URL do Formspree aqui dentro
-
-            if (FORMSPREE_URL !== "SUA_URL_DO_FORMSPREE_AQUI") {
-                fetch(FORMSPREE_URL, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        Data: selections.date,
-                        Horario: selections.time,
-                        Comida: selections.food,
-                        Atividade: selections.activity
-                    })
-                })
-                .then(response => console.log("Dados enviados ao Formspree com sucesso!"))
-                .catch(error => console.error("Erro ao enviar para Formspree:", error));
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
             }
 
-            // ==========================================
-            // MODO 2: WHATSAPP (Abre o chat com o texto pronto)
-            // ==========================================
-            const meuNumero = "5511917769420"; // <-- Substitua pelo seu número (Código do país + DDD + Número)
-            const textoWhatsapp = `Formulário do Date Respondido! ❤️\n\n📅 Data: ${selections.date}\n⏰ Hora: ${selections.time}\n🍲 Comida: ${selections.food}\n📍 Atividade: ${selections.activity}`;
-            const urlWhatsapp = `https://api.whatsapp.com/send?phone=${meuNumero}&text=${encodeURIComponent(textoWhatsapp)}`;
-            
-            // Aguarda 2.5 segundos na tela final para ela ver o pinguim e redireciona para o WhatsApp
-            setTimeout(() => {
-                window.open(urlWhatsapp, '_blank');
-            }, 2500);
+            const textoWhatsapp = `Formulário do Date Respondido! ❤️\n\n📅 Data: ${selections.date}\n⏰ Hora: ${selections.time}\n🍲 Comida: ${foodText}\n📍 Atividade: ${activityText}`;
+            whatsappUrlGlobal = `https://api.whatsapp.com/send?phone=${MEU_WHATSAPP}&text=${encodeURIComponent(textoWhatsapp)}`;
+
+            document.getElementById('status-message').style.display = 'block';
+            document.getElementById('btn-whatsapp').style.display = 'block';
+
+            if (FORMSPREE_URL && FORMSPREE_URL !== "SUA_URL_DO_FORMSPREE_AQUI") {
+                try {
+                    fetch(FORMSPREE_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify({
+                            Data: selections.date,
+                            Horario: selections.time,
+                            Comida: foodText,
+                            Atividade: activityText
+                        }),
+                        keepalive: true
+                    });
+                } catch (e) {
+                    console.error("Erro no envio", e);
+                }
+            }
+
+            setTimeout(() => { openWhatsapp(); }, 2000);
         }
+
+        function openWhatsapp() {
+            if (whatsappUrlGlobal) {
+                window.open(whatsappUrlGlobal, '_blank');
+            }
+        }
+
+        function saveState(screenIndex) {
+            localStorage.setItem('date_app_screen', screenIndex);
+            localStorage.setItem('date_app_selections', JSON.stringify(selections));
+        }
+
+        window.addEventListener('load', () => {
+            const savedScreen = localStorage.getItem('date_app_screen');
+            const savedSelections = localStorage.getItem('date_app_selections');
+            if (savedScreen && savedSelections && savedScreen !== '6') {
+                selections = JSON.parse(savedSelections);
+                nextScreen(parseInt(savedScreen));
+            }
+        });
     </script>
 </body>
 </html>
